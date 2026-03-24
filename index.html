@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Fit - Calculadora Pro-rata</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --y:#FFE500;--yd:#D4BE00;--yp:#FFFBE0;
+  --bk:#0A0A0A;--bks:#1A1A1A;--g8:#2C2C2C;
+  --g6:#555;--g4:#999;--g2:#E0E0E0;--g1:#F4F4F4;--wh:#fff;
+  --gr:#1A7A50;--grl:#E8F5EE;
+  --rd:#CC2200;--rdl:#FFF0EE;
+  --or:#B85C00;--orl:#FFF4EC;
+  --r:10px;--rl:16px;--rs:6px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Barlow',sans-serif;background:var(--g1);color:var(--bk);min-height:100vh;}
+
+header{background:var(--bk);height:64px;display:flex;align-items:center;padding:0 2rem;position:sticky;top:0;z-index:100;border-bottom:3px solid var(--y);}
+.lsf{background:var(--y);color:var(--bk);font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;width:40px;height:40px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-1px;}
+.ln{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:var(--wh);letter-spacing:.05em;text-transform:uppercase;}
+.lt{font-size:11px;color:var(--g4);letter-spacing:.08em;text-transform:uppercase;}
+.hbadge{margin-left:auto;background:var(--g8);color:var(--g4);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:20px;}
+
+.hero{background:var(--bk);padding:2.5rem 2rem 2rem;border-bottom:1px solid var(--g8);}
+.hero-in{max-width:720px;margin:0 auto;}
+.hero h1{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:800;color:var(--wh);text-transform:uppercase;line-height:1;letter-spacing:-.5px;}
+.hero h1 span{color:var(--y);}
+.hero p{color:var(--g4);font-size:14px;font-weight:300;margin-top:8px;}
+
+.main{max-width:720px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--g4);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.slbl::after{content:'';flex:1;height:1px;background:var(--g2);}
+
+.card{background:var(--wh);border-radius:var(--rl);border:1px solid var(--g2);padding:1.5rem;margin-bottom:1.25rem;}
+
+.pselector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.pbtn{border:2px solid var(--g2);border-radius:var(--r);padding:14px 10px;cursor:pointer;background:var(--wh);text-align:center;transition:all .15s;user-select:none;}
+.pbtn:hover{border-color:var(--yd);background:var(--yp);}
+.pbtn.sel-smart,.pbtn.sel-fit{border-color:var(--yd);background:var(--yp);}
+.pbtn.sel-black{border-color:var(--bk);background:var(--bk);}
+.pnome{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--bk);}
+.pbtn.sel-black .pnome{color:var(--y);}
+.pdet{font-size:11px;color:var(--g4);margin-top:2px;}
+.pbtn.sel-smart .pdet,.pbtn.sel-fit .pdet{color:var(--g6);}
+.pbtn.sel-black .pdet{color:var(--g4);}
+.pbadge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:20px;margin-top:5px;}
+.b-fid{background:var(--bk);color:var(--y);}
+.pbtn.sel-black .b-fid{background:var(--y);color:var(--bk);}
+.b-liv{background:var(--g1);color:var(--g6);border:1px solid var(--g2);}
+
+.finfo{border-radius:var(--r);padding:12px 14px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none;}
+.fi-com{background:var(--orl);border:1.5px solid #F5A623;}
+.fi-sem{background:var(--grl);border:1.5px solid #5CB88A;}
+.fi-t{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+.fi-com .fi-t{color:var(--or);}
+.fi-sem .fi-t{color:var(--gr);}
+.fi-com p{color:#6B3800;}
+.fi-sem p{color:#0D4A2B;}
+
+.cmeses{display:none;margin-bottom:14px;}
+
+.fg{display:grid;gap:14px;}
+.fg2{grid-template-columns:1fr 1fr;}
+.fg3{grid-template-columns:1fr 1fr 1fr;}
+
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g6);margin-bottom:6px;}
+.field input,.field select{width:100%;height:44px;padding:0 12px;font-size:15px;font-family:'Barlow',sans-serif;font-weight:500;border:1.5px solid var(--g2);border-radius:var(--r);background:var(--wh);color:var(--bk);transition:border-color .15s,box-shadow .15s;appearance:none;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--yd);box-shadow:0 0 0 3px rgba(255,229,0,.2);}
+.field input[readonly]{background:var(--g1);color:var(--g6);cursor:default;}
+.field .hint{font-size:11px;color:var(--g4);margin-top:4px;}
+
+.cicloprev{background:var(--yp);border:1.5px solid var(--yd);border-radius:var(--r);padding:11px 14px;margin-top:14px;font-size:13px;font-weight:500;color:var(--bk);display:none;align-items:center;gap:8px;}
+.cicloprev .dot{width:7px;height:7px;border-radius:50%;background:var(--yd);flex-shrink:0;}
+
+.btncalc{width:100%;height:52px;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--y);color:var(--bk);border:none;border-radius:var(--r);cursor:pointer;transition:background .15s,transform .1s;margin-top:8px;}
+.btncalc:hover{background:var(--yd);}
+.btncalc:active{transform:scale(.99);}
+
+#resultSection{display:none;}
+
+.rhero{background:var(--bk);border-radius:var(--rl);padding:1.75rem;margin-bottom:1.25rem;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;border:1px solid var(--g8);position:relative;overflow:hidden;}
+.rhero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--y);}
+.rhl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g4);margin-bottom:5px;}
+.rhv{font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:800;color:var(--y);line-height:1;letter-spacing:-1px;}
+.rhs{font-size:13px;color:var(--g6);margin-top:5px;}
+.rhf{font-size:13px;color:var(--g6);line-height:2;text-align:right;}
+
+.mhero{background:var(--orl);border:2px solid #F5A623;border-radius:var(--rl);padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;}
+.mhl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--or);margin-bottom:4px;}
+.mhv{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:800;color:var(--or);line-height:1;}
+.mhd{font-size:12px;color:var(--or);margin-top:3px;opacity:.8;}
+.mhf{font-size:12px;color:var(--or);text-align:right;line-height:1.9;opacity:.85;}
+
+.thero{background:var(--bk);border:3px solid var(--y);border-radius:var(--rl);padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;}
+.thl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g4);}
+.thv{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;color:var(--y);letter-spacing:-1px;}
+
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;}
+.metric{background:var(--wh);border:1px solid var(--g2);border-radius:var(--r);padding:14px;}
+.mlbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g4);margin-bottom:4px;}
+.mval{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:700;color:var(--bk);line-height:1.1;}
+
+.tl-item{display:grid;grid-template-columns:44px 1fr;gap:0 14px;}
+.tl-left{display:flex;flex-direction:column;align-items:center;}
+.tldot{width:12px;height:12px;border-radius:50%;background:var(--g2);border:2px solid var(--g4);flex-shrink:0;margin-top:4px;z-index:1;}
+.tldot.dy{background:var(--y);border-color:var(--yd);}
+.tldot.db{background:var(--bk);border-color:var(--bk);}
+.tldot.dr{background:var(--rd);border-color:var(--rd);}
+.tlline{width:2px;flex:1;background:var(--g2);margin:3px 0;min-height:20px;}
+.tlcon{padding-bottom:24px;}
+.tl-item:last-child .tlcon{padding-bottom:0;}
+.tltag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-bottom:5px;}
+.tt-y{background:var(--y);color:var(--bk);}
+.tt-g{background:var(--g1);color:var(--g6);border:1px solid var(--g2);}
+.tt-b{background:var(--bk);color:var(--y);}
+.tt-r{background:var(--rdl);color:var(--rd);}
+.tldate{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--bk);line-height:1.1;margin-bottom:3px;}
+.tldesc{font-size:13px;color:var(--g6);line-height:1.6;}
+.tldesc strong{color:var(--bk);font-weight:600;}
+.cbox{background:var(--yp);border:1.5px solid var(--yd);border-radius:var(--r);padding:13px 15px;margin-top:10px;font-size:13px;line-height:1.7;color:var(--bk);}
+.cbox-t{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;}
+
+.sbox{background:var(--g1);border-radius:var(--r);border-left:4px solid var(--yd);padding:1.25rem 1.25rem 1.25rem 1.5rem;font-size:14px;color:#333;line-height:1.9;font-style:italic;}
+.sbox strong{font-style:normal;font-weight:700;color:var(--bk);}
+.sbox .brk{display:block;height:10px;}
+.btncopy{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;font-size:11px;font-family:'Barlow',sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--wh);border:1.5px solid var(--g2);border-radius:var(--rs);cursor:pointer;color:var(--g6);margin-top:10px;transition:all .15s;}
+.btncopy:hover{border-color:var(--yd);background:var(--yp);color:var(--bk);}
+
+.lbox{background:var(--bks);border-radius:var(--r);padding:16px 18px;font-size:13px;color:var(--g4);line-height:1.75;}
+.lbox strong{color:var(--y);font-weight:600;}
+.lbox em{color:var(--g6);font-style:italic;display:block;margin-top:8px;padding:10px 12px;background:rgba(255,255,255,0.04);border-left:3px solid var(--yd);border-radius:0 var(--rs) var(--rs) 0;font-size:12px;line-height:1.7;}
+
+.wbox{background:#FFF8E6;border:1.5px solid #F5C842;border-radius:var(--r);padding:12px 14px;font-size:13px;color:#7A5C00;line-height:1.6;margin-bottom:1rem;display:flex;gap:10px;}
+
+.btnreset{width:100%;height:48px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:transparent;border:2px solid var(--g2);border-radius:var(--r);cursor:pointer;color:var(--g6);margin-top:6px;transition:all .15s;}
+.btnreset:hover{border-color:var(--yd);color:var(--bk);background:var(--yp);}
+
+footer{background:var(--bk);border-top:1px solid var(--g8);text-align:center;padding:1.25rem;font-size:11px;color:var(--g6);letter-spacing:.1em;text-transform:uppercase;}
+
+@media(max-width:520px){
+  .fg2,.fg3,.pselector{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:1fr 1fr;}
+  .rhero,.mhero,.thero{grid-template-columns:1fr;}
+  .rhf,.mhf{text-align:left;}
+  .rhv{font-size:36px!important;}
+  header{padding:0 1rem;}
+  .hero{padding:1.5rem 1rem;}
+  .main{padding:1.5rem 1rem 4rem;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="lsf">SF</div>
+    <div>
+      <div class="ln">Smart Fit Pampulha</div>
+      <div class="lt">Uso interno - Recepcao</div>
+    </div>
+  </div>
+  <div class="hbadge">v2.3</div>
+</header>
+
+<div class="hero">
+  <div class="hero-in">
+    <h1>Calculadora<br><span>Pro-rata</span></h1>
+    <p>Preencha os dados do aluno para calcular a cobranca proporcional e gerar o script de atendimento.</p>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="slbl">Dados do aluno</div>
+  <div class="card">
+
+    <div class="fg" style="grid-template-columns:1fr;margin-bottom:16px;">
+      <div class="field">
+        <label>Nome do aluno (opcional)</label>
+        <input type="text" id="nomeCliente" placeholder="Ex: Joao Silva"/>
+      </div>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g6);margin-bottom:8px;">Plano</div>
+    <div class="pselector">
+      <div class="pbtn" onclick="selecionarPlano('Smart',this)">
+        <div class="pnome">Smart</div>
+        <div class="pdet">Sem fidelidade</div>
+        <div><span class="pbadge b-liv">Sem multa</span></div>
+      </div>
+      <div class="pbtn" onclick="selecionarPlano('Fit',this)">
+        <div class="pnome">Fit</div>
+        <div class="pdet">Mais acessivel</div>
+        <div><span class="pbadge b-fid">12 meses</span></div>
+      </div>
+      <div class="pbtn" onclick="selecionarPlano('Black',this)">
+        <div class="pnome">Black</div>
+        <div class="pdet">Melhor custo-beneficio</div>
+        <div><span class="pbadge b-fid">12 meses</span></div>
+      </div>
+    </div>
+
+    <div class="finfo fi-sem" id="alertaSemFid">
+      <div class="fi-t">Plano sem fidelidade</div>
+      <p>Sem multa por cancelamento. Apenas a pro-rata dos dias proporcionais sera cobrada.</p>
+    </div>
+    <div class="finfo fi-com" id="alertaComFid">
+      <div class="fi-t">Plano com fidelidade de 12 meses</div>
+      <p>Se cancelar antes de completar 12 meses, incide <strong>multa de 20%</strong> sobre o valor dos meses restantes. Informe quantos meses o aluno ja cumpriu.</p>
+    </div>
+
+    <div class="cmeses" id="campoMeses">
+      <div class="fg fg2">
+        <div class="field">
+          <label>Meses ja cumpridos de fidelidade</label>
+          <input type="number" id="mesesCumpridos" min="0" max="120" placeholder="Ex: 5" oninput="atualizarMultaPreview()"/>
+          <div class="hint">Meses completos desde a assinatura (pode ser mais de 12 se renovado)</div>
+        </div>
+        <div class="field">
+          <label>Multa estimada (20%)</label>
+          <input type="text" id="multaPreview" readonly placeholder="Calculado automaticamente"/>
+          <div class="hint">So se ainda dentro dos 12 meses de fidelidade</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fg fg3" style="margin-top:14px;margin-bottom:14px;">
+      <div class="field">
+        <label>Inicio do plano</label>
+        <input type="number" id="diaInicio" min="1" max="28" placeholder="Ex: 13" oninput="atualizarCiclo()"/>
+        <div class="hint">Dia em que o ciclo mensal comeca</div>
+      </div>
+      <div class="field">
+        <label>Fim do ciclo</label>
+        <input type="number" id="diaFim" readonly placeholder="Automatico"/>
+        <div class="hint">Ultimo dia da mensalidade</div>
+      </div>
+      <div class="field">
+        <label>Dia de vencimento</label>
+        <input type="number" id="diaVenc" min="1" max="28" placeholder="Ex: 10" oninput="atualizarCiclo()"/>
+        <div class="hint">Dia que gera a cobranca</div>
+      </div>
+    </div>
+
+    <div class="fg fg2" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Valor da mensalidade (R$)</label>
+        <input type="number" id="valorMensal" step="0.01" placeholder="Ex: 138.12" oninput="atualizarMultaPreview()"/>
+      </div>
+      <div class="field">
+        <label>Data do cancelamento</label>
+        <input type="date" id="dataCancel"/>
+      </div>
+    </div>
+
+    <div class="cicloprev" id="cicloprev">
+      <div class="dot"></div>
+      <span id="cicloTxt"></span>
+    </div>
+
+    <button class="btncalc" onclick="calcular()">Calcular Pro-rata</button>
+  </div>
+
+  <div id="resultSection">
+
+    <div class="slbl">Resultado</div>
+
+    <div class="rhero">
+      <div>
+        <div class="rhl">Pro-rata - cobranca proporcional</div>
+        <div class="rhv" id="rValor">-</div>
+        <div class="rhs" id="rDias"></div>
+      </div>
+      <div class="rhf" id="rFormula"></div>
+    </div>
+
+    <div id="multaHero" style="display:none;">
+      <div class="mhero">
+        <div>
+          <div class="mhl">Multa por cancelamento antecipado</div>
+          <div class="mhv" id="mValor">-</div>
+          <div class="mhd" id="mDesc"></div>
+        </div>
+        <div class="mhf" id="mFormula"></div>
+      </div>
+    </div>
+
+    <div id="totalHero" style="display:none;">
+      <div class="thero">
+        <div class="thl">Total a cobrar no cancelamento</div>
+        <div class="thv" id="tValor">-</div>
+      </div>
+    </div>
+
+    <div class="metrics" id="metrics"></div>
+    <div id="warnings"></div>
+
+    <div class="slbl">Linha do tempo</div>
+    <div class="card">
+      <div id="timeline"></div>
+    </div>
+
+    <div class="slbl">Script - explicacao para o cliente</div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--g4);margin-bottom:12px;">Fale exatamente assim:</div>
+      <div class="sbox" id="scriptBox"></div>
+      <button class="btncopy" onclick="copiar()" id="btnCopy">Copiar script</button>
+    </div>
+
+    <div class="slbl">Base legal</div>
+    <div class="card">
+      <div class="lbox" id="legalBox"></div>
+    </div>
+
+    <button class="btnreset" onclick="resetar()">Novo calculo</button>
+  </div>
+
+</div>
+
+<footer>Smart Fit Pampulha &nbsp;-&nbsp; Uso interno &nbsp;-&nbsp; v2.3</footer>
+
+<script>
+var plano = null;
+
+function setDataHoje() {
+  var t = new Date();
+  var y = t.getFullYear();
+  var m = String(t.getMonth()+1).padStart(2,'0');
+  var d = String(t.getDate()).padStart(2,'0');
+  document.getElementById('dataCancel').value = y+'-'+m+'-'+d;
+}
+setDataHoje();
+
+function fmt(d) {
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function brl(v) {
+  return 'R$ '+v.toFixed(2).replace('.',',');
+}
+function addDays(d,n) {
+  var r = new Date(d);
+  r.setDate(r.getDate()+n);
+  return r;
+}
+function temFid(p) {
+  return p==='Fit' || p==='Black';
+}
+function fimCiclo(ium, di) {
+  return new Date(ium.getFullYear(), ium.getMonth()+1, di-1, 12,0,0);
+}
+
+function selecionarPlano(p, el) {
+  plano = p;
+  var btns = document.querySelectorAll('.pbtn');
+  for(var i=0;i<btns.length;i++) {
+    btns[i].classList.remove('sel-smart','sel-fit','sel-black');
+  }
+  el.classList.add('sel-'+p.toLowerCase());
+
+  var fid = temFid(p);
+  document.getElementById('alertaSemFid').style.display = fid ? 'none' : 'block';
+  document.getElementById('alertaComFid').style.display = fid ? 'block' : 'none';
+  document.getElementById('campoMeses').style.display   = fid ? 'block' : 'none';
+  if(!fid) {
+    document.getElementById('mesesCumpridos').value = '';
+    document.getElementById('multaPreview').value = '';
+  }
+  atualizarMultaPreview();
+}
+
+function atualizarMultaPreview() {
+  if(!plano || !temFid(plano)) return;
+  var mc = parseInt(document.getElementById('mesesCumpridos').value);
+  var vm = parseFloat(document.getElementById('valorMensal').value);
+  if(!isNaN(mc) && mc >= 0 && mc < 12 && !isNaN(vm) && vm > 0) {
+    var mr = 12 - mc;
+    document.getElementById('multaPreview').value = brl(parseFloat((vm*mr*0.20).toFixed(2)));
+  } else if(!isNaN(mc) && mc >= 12) {
+    document.getElementById('multaPreview').value = 'Sem multa (fidelidade cumprida)';
+  } else {
+    document.getElementById('multaPreview').value = '';
+  }
+}
+
+function atualizarCiclo() {
+  var di = parseInt(document.getElementById('diaInicio').value);
+  var dv = parseInt(document.getElementById('diaVenc').value);
+  var prev = document.getElementById('cicloprev');
+  if(di >= 1 && di <= 28) {
+    var fim = di - 1;
+    if(fim <= 0) fim = 28;
+    document.getElementById('diaFim').value = fim;
+    var t = 'Ciclo: dia '+di+' ate dia '+fim+' do mes seguinte';
+    if(dv >= 1 && dv <= 28) t += ' - Cobranca dia '+dv;
+    document.getElementById('cicloTxt').textContent = t;
+    prev.style.display = 'flex';
+  } else {
+    document.getElementById('diaFim').value = '';
+    prev.style.display = 'none';
+  }
+}
+
+function calcular() {
+  if(!plano) {
+    alert('Selecione o plano do aluno (Smart, Fit ou Black).');
+    return;
+  }
+
+  var dataCancel  = document.getElementById('dataCancel').value;
+  var diaInicio   = parseInt(document.getElementById('diaInicio').value);
+  var diaVenc     = parseInt(document.getElementById('diaVenc').value);
+  var valorMensal = parseFloat(document.getElementById('valorMensal').value);
+  var nomeRaw     = document.getElementById('nomeCliente').value.trim();
+  var nome        = nomeRaw ? nomeRaw.split(' ')[0] : null;
+  var mesesCumpRaw= document.getElementById('mesesCumpridos').value;
+  var mesesCump   = parseInt(mesesCumpRaw);
+  if(isNaN(mesesCump)) mesesCump = 0;
+
+  // Validacoes
+  if(!dataCancel) { alert('Informe a data do cancelamento.'); return; }
+  if(isNaN(diaInicio) || diaInicio < 1 || diaInicio > 28) { alert('Informe o dia de inicio do plano (1 a 28).'); return; }
+  if(isNaN(diaVenc) || diaVenc < 1 || diaVenc > 28) { alert('Informe o dia de vencimento (1 a 28).'); return; }
+  if(isNaN(valorMensal) || valorMensal <= 0) { alert('Informe o valor da mensalidade.'); return; }
+  if(temFid(plano) && mesesCumpRaw === '') { alert('Informe quantos meses de fidelidade o aluno ja cumpriu.'); return; }
+  if(temFid(plano) && mesesCump < 0) { alert('O numero de meses nao pode ser negativo.'); return; }
+
+  // Calculos de datas
+  var cancel      = new Date(dataCancel+'T12:00:00');
+  var fimContrato = addDays(cancel, 30);
+
+  var ium = new Date(fimContrato.getFullYear(), fimContrato.getMonth(), diaInicio, 12,0,0);
+  if(ium > fimContrato) {
+    ium = new Date(fimContrato.getFullYear(), fimContrato.getMonth()-1, diaInicio, 12,0,0);
+  }
+
+  var fimNat = fimCiclo(ium, diaInicio);
+
+  var dias     = Math.round((fimContrato - ium) / (1000*60*60*24)) + 1;
+  var valorDia = valorMensal / 30;
+  var proRata  = parseFloat((valorDia * dias).toFixed(2));
+
+  // Multa: so se dentro do primeiro periodo de 12 meses
+  var haFid  = temFid(plano);
+  var haMul  = haFid && mesesCump < 12;
+  var mRest  = haMul ? (12 - mesesCump) : 0;
+  var multa  = haMul ? parseFloat((valorMensal * mRest * 0.20).toFixed(2)) : 0;
+  var total  = parseFloat((proRata + multa).toFixed(2));
+
+  // Data de cobranca da ultima mensalidade
+  var cobData = new Date(ium);
+  cobData.setDate(diaVenc);
+  if(cobData > ium) cobData.setMonth(cobData.getMonth()-1);
+
+  // --- PREENCHER RESULTADO ---
+
+  document.getElementById('rValor').textContent  = brl(proRata);
+  document.getElementById('rDias').textContent   = dias+' dias proporcionais da ultima mensalidade';
+  document.getElementById('rFormula').innerHTML  = brl(valorMensal)+' / 30<br>x '+dias+' dias<br>= '+brl(proRata);
+
+  if(haMul) {
+    document.getElementById('multaHero').style.display = 'block';
+    document.getElementById('mValor').textContent = brl(multa);
+    document.getElementById('mDesc').textContent  = mRest+' meses restantes dos 12 de fidelidade';
+    document.getElementById('mFormula').innerHTML = brl(valorMensal)+' x '+mRest+' meses<br>x 20%<br>= '+brl(multa);
+    document.getElementById('totalHero').style.display = 'block';
+    document.getElementById('tValor').textContent = brl(total);
+  } else {
+    document.getElementById('multaHero').style.display = 'none';
+    document.getElementById('totalHero').style.display = 'none';
+  }
+
+  document.getElementById('metrics').innerHTML =
+    '<div class="metric"><div class="mlbl">Fim do contrato</div><div class="mval">'+fmt(fimContrato)+'</div></div>'+
+    '<div class="metric"><div class="mlbl">Dias cobrados</div><div class="mval">'+dias+' dias</div></div>'+
+    '<div class="metric"><div class="mlbl">Valor por dia</div><div class="mval">'+brl(valorDia)+'</div></div>';
+
+  document.getElementById('timeline').innerHTML =
+    '<div class="tl-item">'+
+      '<div class="tl-left"><div class="tldot dy"></div><div class="tlline"></div></div>'+
+      '<div class="tlcon">'+
+        '<div class="tltag tt-y">Hoje - pedido de cancelamento</div>'+
+        '<div class="tldate">'+fmt(cancel)+'</div>'+
+        '<div class="tldesc">Aviso previo de <strong>30 dias</strong> comeca a contar a partir desta data.</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tl-item">'+
+      '<div class="tl-left"><div class="tldot"></div><div class="tlline"></div></div>'+
+      '<div class="tlcon">'+
+        '<div class="tltag tt-g">Cobranca da ultima mensalidade</div>'+
+        '<div class="tldate">Dia '+diaVenc+' - '+fmt(cobData)+'</div>'+
+        '<div class="tldesc">Gerada no dia <strong>'+diaVenc+'</strong>, referente ao periodo de <strong>'+fmt(ium)+'</strong> a <strong>'+fmt(fimNat)+'</strong>.</div>'+
+        '<div class="cbox">'+
+          '<div class="cbox-t">Por que essa mensalidade e cobrada?</div>'+
+          'O plano renova todo dia <strong>'+diaInicio+'</strong>. Quando esse dia chega, o ciclo ja se abre e o servico fica disponivel de <strong>'+fmt(ium)+'</strong> ate <strong>'+fmt(fimNat)+'</strong>. Nao e um mes a mais - e o mes de referencia que o aluno vai utilizar ate o encerramento do contrato.'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tl-item">'+
+      '<div class="tl-left"><div class="tldot dr"></div><div class="tlline"></div></div>'+
+      '<div class="tlcon">'+
+        '<div class="tltag tt-r">Inicio da ultima mensalidade</div>'+
+        '<div class="tldate">'+fmt(ium)+'</div>'+
+        '<div class="tldesc">Ciclo: <strong>'+fmt(ium)+'</strong> ate <strong>'+fmt(fimNat)+'</strong>. O contrato encerra em <strong>'+fmt(fimContrato)+'</strong>, antes do fim natural - cobra-se apenas os <strong>'+dias+' dias</strong> efetivamente usados.</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tl-item">'+
+      '<div class="tl-left"><div class="tldot db"></div><div class="tlline" style="background:transparent;"></div></div>'+
+      '<div class="tlcon">'+
+        '<div class="tltag tt-b">Fim do contrato - acesso encerrado</div>'+
+        '<div class="tldate">'+fmt(fimContrato)+'</div>'+
+        '<div class="tldesc"><strong>'+dias+' dias</strong> usados (<strong>'+fmt(ium)+'</strong> ate <strong>'+fmt(fimContrato)+'</strong>). Pro-rata: <strong>'+brl(proRata)+'</strong>'+(haMul?' + Multa: <strong>'+brl(multa)+'</strong> = <strong>'+brl(total)+'</strong>':'')+'</div>'+
+      '</div>'+
+    '</div>';
+
+  var avs = [];
+  if(dias > 25) avs.push('A pro-rata cobre quase o mes inteiro (<strong>'+dias+' dias</strong>). Verifique se ha pagamento em aberto no sistema antes de concluir.');
+  if(haMul && mesesCump < 3) avs.push('Aluno cancelando antes de 3 meses. Verifique tambem se ha beneficio promocional a ser cobrado (perda do desconto).');
+  document.getElementById('warnings').innerHTML = avs.map(function(a) {
+    return '<div class="wbox"><span>&#9888;</span><div>'+a+'</div></div>';
+  }).join('');
+
+  var voc = nome ? nome : 'Ola';
+  var s = '';
+  s += '"'+voc+', vou te explicar direitinho como fica o seu cancelamento.<span class="brk"></span>';
+  s += 'Ao pedir o cancelamento hoje, <strong>'+fmt(cancel)+'</strong>, o seu plano <strong>'+plano+'</strong> continua ativo por mais 30 dias - ate <strong>'+fmt(fimContrato)+'</strong>. Durante todo esse periodo a Smart Fit segue disponivel para voce normalmente.<span class="brk"></span>';
+  s += 'Como o seu plano renova todo dia <strong>'+diaInicio+'</strong>, a proxima mensalidade vai abrir em <strong>'+fmt(ium)+'</strong> e sera cobrada no dia <strong>'+diaVenc+'</strong>, como de costume. Essa cobranca e referente ao periodo de <strong>'+fmt(ium)+'</strong> ate <strong>'+fmt(fimNat)+'</strong> - nao e um mes a mais. E o mes normal do plano, que vai estar disponivel para voce.<span class="brk"></span>';
+  s += 'A diferenca e que o seu contrato encerra em <strong>'+fmt(fimContrato)+'</strong>, antes desse ciclo terminar. Entao a gente nao cobra o mes cheio - cobra so os <strong>'+dias+' dias</strong> que voce vai usar de verdade, de forma proporcional: <strong>'+brl(valorMensal)+' / 30 x '+dias+' dias = '+brl(proRata)+'</strong>. Isso e a pro-rata.';
+
+  if(haMul) {
+    s += '<span class="brk"></span>Como o plano <strong>'+plano+'</strong> tem fidelidade de 12 meses e voce esta no '+mesesCump+'o mes, ha tambem uma <strong>multa de 20%</strong> sobre os <strong>'+mRest+' meses restantes</strong>: <strong>'+brl(valorMensal)+' x '+mRest+' x 20% = '+brl(multa)+'</strong>.<span class="brk"></span>';
+    s += 'O total a cobrar e: pro-rata <strong>'+brl(proRata)+'</strong> + multa <strong>'+brl(multa)+'</strong> = <strong>'+brl(total)+'</strong>."';
+  } else if(haFid) {
+    s += '<span class="brk"></span>Como voce ja completou os 12 meses de fidelidade do plano <strong>'+plano+'</strong>, nao ha multa. Fica apenas a pro-rata de <strong>'+brl(proRata)+'</strong>."';
+  } else {
+    s += '<span class="brk"></span>E como o plano <strong>Smart</strong> nao tem fidelidade, nao ha multa. Fica apenas a pro-rata de <strong>'+brl(proRata)+'</strong>."';
+  }
+
+  document.getElementById('scriptBox').innerHTML = s;
+  window._scriptTxt = s.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+
+  // Base legal por plano
+  var leg = '';
+  if(plano === 'Black') {
+    leg  = '<strong>Plano Black - base legal solida em dois niveis:</strong><br><br>';
+    leg += '1. <strong>Contrato:</strong> a clausula "Cancelamento sem justa causa e pagamento pro rata" preve expressamente a cobranca proporcional e a multa de 20% sobre os meses restantes do primeiro periodo de 12 meses.<br><br>';
+    leg += '2. <strong>CDC:</strong> mesmo que o aluno questione, o Codigo de Defesa do Consumidor ampara cobranças proporcionais ao servico efetivamente disponibilizado.<br><br>';
+    leg += '<em>Se o aluno disser "nao esta no meu contrato": peca para mostrar o Termo de Adesao assinado - a clausula esta la pelo nome.</em>';
+  } else if(plano === 'Fit') {
+    leg  = '<strong>Plano Fit - base legal em dois niveis:</strong><br><br>';
+    leg += '1. <strong>Multa de 20%:</strong> prevista explicitamente no contrato para cancelamentos antes de completar 12 meses.<br><br>';
+    leg += '2. <strong>Pro-rata:</strong> o contrato do Fit nao usa a palavra pro-rata, mas preve que "mensalidade com vencimento dentro dos 30 dias de aviso previo sera devida e cobrada". A cobranca proporcional decorre dessa logica mais o CDC.<br><br>';
+    leg += '<em>Se o aluno disser que pro-rata nao esta no contrato: esta correto quanto ao nome, mas errado quanto a cobranca. O contrato preve o pagamento do periodo, e o CDC garante a proporcionalidade. A Smart Fit cobra apenas os dias usados, o que e mais justo do que cobrar o mes cheio.</em>';
+  } else {
+    leg  = '<strong>Plano Smart - base legal no CDC:</strong><br><br>';
+    leg += '1. <strong>Contrato:</strong> o Plano Smart nao menciona a palavra pro-rata nem preve multa por cancelamento. Preve apenas que "mensalidade com vencimento dentro dos 30 dias de aviso previo sera devida e cobrada".<br><br>';
+    leg += '2. <strong>CDC:</strong> o Codigo de Defesa do Consumidor ampara cobranças proporcionais ao servico disponibilizado. Cobrar apenas os dias usados e a aplicacao mais justa e legalmente segura.<br><br>';
+    leg += '<em>Se o aluno questionar: reconheca que o contrato nao usa o termo pro-rata, mas explique que a cobranca e proporcional aos dias de acesso disponivel - e que cobrar o mes cheio seria menos justo.</em>';
+  }
+  document.getElementById('legalBox').innerHTML = leg;
+
+  document.getElementById('resultSection').style.display = 'block';
+  setTimeout(function() {
+    document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 100);
+}
+
+function copiar() {
+  if(!window._scriptTxt) return;
+  navigator.clipboard.writeText(window._scriptTxt).then(function() {
+    var btn = document.getElementById('btnCopy');
+    btn.textContent = 'Copiado!';
+    setTimeout(function(){ btn.textContent = 'Copiar script'; }, 2500);
+  });
+}
+
+function resetar() {
+  document.getElementById('resultSection').style.display = 'none';
+  var campos = ['nomeCliente','valorMensal','diaInicio','diaFim','diaVenc','mesesCumpridos','multaPreview'];
+  for(var i=0;i<campos.length;i++) document.getElementById(campos[i]).value = '';
+  var btns = document.querySelectorAll('.pbtn');
+  for(var j=0;j<btns.length;j++) btns[j].classList.remove('sel-smart','sel-fit','sel-black');
+  document.getElementById('alertaSemFid').style.display = 'none';
+  document.getElementById('alertaComFid').style.display = 'none';
+  document.getElementById('campoMeses').style.display   = 'none';
+  document.getElementById('cicloprev').style.display    = 'none';
+  plano = null;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
